@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>متجر المواد الغذائية</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      font-family: 'Cairo', sans-serif;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-15px); }
+    }
+
+    @keyframes glow-pulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(255, 107, 0, 0.4); }
+      50% { box-shadow: 0 0 40px rgba(255, 107, 0, 0.8); }
+    }
+
+    @keyframes gradient-move {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .hyper-gradient {
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      background-size: 400% 400%;
+      animation: gradient-move 15s ease infinite;
+    }
+
+    .product-card {
+      background: linear-gradient(135deg, rgba(255, 107, 0, 0.1), rgba(255, 183, 0, 0.1));
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 107, 0, 0.3);
+      transition: all 0.4s ease;
+      cursor: pointer;
+    }
+
+    .product-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      border-color: rgba(255, 107, 0, 0.8);
+      animation: glow-pulse 2s infinite;
+    }
+
+    .neon-glow {
+      text-shadow: 0 0 10px rgba(255, 107, 0, 0.8), 0 0 20px rgba(255, 183, 0, 0.6);
+    }
+
+    .floating-shape {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.5;
+      animation: float 8s ease-in-out infinite;
+    }
+
+    .cta-button {
+      background: linear-gradient(90deg, #ff6b00, #ffb700);
+      box-shadow: 0 0 25px rgba(255, 107, 0, 0.6);
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+    }
+
+    .cta-button:hover {
+      box-shadow: 0 0 40px rgba(255, 183, 0, 0.9);
+      transform: scale(1.05);
+    }
+
+    .grid-overlay {
+      background-image: 
+        linear-gradient(rgba(255, 107, 0, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 107, 0, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, #ff6b00, #ffb700);
+      box-shadow: 0 4px 15px rgba(255, 107, 0, 0.4);
+    }
+
+    .nav-bar {
+      background: rgba(15, 12, 41, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid rgba(255, 107, 0, 0.3);
+    }
+
+    .cart-icon {
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .cart-icon:hover {
+      transform: scale(1.1);
+    }
+
+    .cart-count {
+      position: absolute;
+      top: -8px;
+      left: -8px;
+      background: #ff6b00;
+      color: white;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full w-full m-0 overflow-auto">
+  <div class="hyper-gradient grid-overlay min-h-full w-full relative"><!-- Floating decorative shapes -->
+   <div class="floating-shape" style="top: 10%; left: 5%; width: 300px; height: 300px; background: radial-gradient(circle, rgba(255, 107, 0, 0.3), transparent);"></div>
+   <div class="floating-shape" style="top: 50%; right: 5%; width: 250px; height: 250px; background: radial-gradient(circle, rgba(255, 183, 0, 0.3), transparent); animation-delay: 2s;"></div>
+   <div class="floating-shape" style="bottom: 10%; left: 30%; width: 200px; height: 200px; background: radial-gradient(circle, rgba(255, 107, 0, 0.2), transparent); animation-delay: 4s;"></div><!-- Navigation Bar -->
+   <nav class="nav-bar sticky top-0 z-50 px-6 py-4">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+     <div>
+      <h2 id="storeName" class="text-3xl font-black neon-glow" style="color: #ff6b00;">🛒 هايبر مارت</h2>
+      <p id="storeTagline" class="text-sm" style="color: #ffb700;">جودة عالية - أسعار منافسة</p>
+     </div>
+     <div class="cart-icon"><span class="text-4xl">🛍️</span> <span id="cartCount" class="cart-count">0</span>
+     </div>
+    </div>
+   </nav><!-- Hero Section -->
+   <header class="relative z-10 text-center pt-20 pb-16 px-6">
+    <div class="badge inline-block px-6 py-2 rounded-full text-white font-bold mb-6 text-sm">
+     ⚡ توصيل سريع - جودة مضمونة
+    </div>
+    <h1 id="heroTitle" class="text-6xl md:text-7xl font-black mb-6 neon-glow" style="color: #ffb700;">أفضل المواد الغذائية</h1>
+    <p id="heroDescription" class="text-2xl mb-10 max-w-3xl mx-auto" style="color: #e0e0e0;">منتجات طازجة وعالية الجودة من أفضل المصادر لعائلتك</p><button id="ctaButton" class="cta-button text-white font-bold text-xl px-12 py-4 rounded-full">اطلب الآن 🚀</button>
+   </header><!-- Products Section -->
+   <section class="relative z-10 max-w-7xl mx-auto px-6 pb-20">
+    <h2 id="sectionTitle" class="text-4xl font-black text-center mb-12 neon-glow" style="color: #ff6b00;">✨ منتجاتنا المميزة</h2>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6"><!-- Product 1 -->
+     <div class="product-card p-4 rounded-3xl" data-product="1">
+      <div class="text-6xl text-center mb-3">
+       🍎
+      </div>
+      <h3 class="text-xl font-bold text-center mb-2" style="color: #ffb700;">فواكه طازجة</h3>
+      <p class="text-2xl font-black text-center mb-3" style="color: #ff6b00;">25 ريال</p><button class="add-to-cart w-full py-2 rounded-full font-bold text-white text-sm" style="background: linear-gradient(90deg, #ff6b00, #ffb700);" data-product="1"> أضف للسلة + </button>
+     </div><!-- Product 2 -->
+     <div class="product-card p-4 rounded-3xl" data-product="2">
+      <div class="text-6xl text-center mb-3">
+       🥗
+      </div>
+      <h3 class="text-xl font-bold text-center mb-2" style="color: #ffb700;">خضروات طازجة</h3>
+      <p class="text-2xl font-black text-center mb-3" style="color: #ff6b00;">18 ريال</p><button class="add-to-cart w-full py-2 rounded-full font-bold text-white text-sm" style="background: linear-gradient(90deg, #ff6b00, #ffb700);" data-product="2"> أضف للسلة + </button>
+     </div><!-- Product 3 -->
+     <div class="product-card p-4 rounded-3xl" data-product="3">
+      <div class="text-6xl text-center mb-3">
+       🫘
+      </div>
+      <h3 class="text-xl font-bold text-center mb-2" style="color: #ffb700;">بقوليات</h3>
+      <p class="text-2xl font-black text-center mb-3" style="color: #ff6b00;">22 ريال</p><button class="add-to-cart w-full py-2 rounded-full font-bold text-white text-sm" style="background: linear-gradient(90deg, #ff6b00, #ffb700);" data-product="3"> أضف للسلة + </button>
+     </div><!-- Product 4 -->
+     <div class="product-card p-4 rounded-3xl" data-product="4">
+      <div class="text-6xl text-center mb-3">
+       🥛
+      </div>
+      <h3 class="text-xl font-bold text-center mb-2" style="color: #ffb700;">ألبان</h3>
+      <p class="text-2xl font-black text-center mb-3" style="color: #ff6b00;">15 ريال</p><button class="add-to-cart w-full py-2 rounded-full font-bold text-white text-sm" style="background: linear-gradient(90deg, #ff6b00, #ffb700);" data-product="4"> أضف للسلة + </button>
+     </div><!-- Product 5 -->
+     <div class="product-card p-4 rounded-3xl" data-product="5">
+      <div class="text-6xl text-center mb-3">
+       🧀
+      </div>
+      <h3 class="text-xl font-bold text-center mb-2" style="color: #ffb700;">جبن</h3>
+      <p class="text-2xl font-black text-center mb-3" style="color: #ff6b00;">28 ريال</p><button class="add-to-cart w-full py-2 rounded-full font-bold text-white text-sm" style="background: linear-gradient(90deg, #ff6b00, #ffb700);" data-product="5"> أضف للسلة + </button>
+     </div><!-- Product 6 -->
+     <div class="product-card p-4 rounded-3xl" data-product="6">
+      <div class="text-6xl text-center mb-3">
+       🧼
+      </div>
+      <h3 class="text-xl font-bold text-center mb-2" style="color: #ffb700;">أدوات تنظيف</h3>
+      <p class="text-2xl font-black text-center mb-3" style="color: #ff6b00;">35 ريال</p><button class="add-to-cart w-full py-2 rounded-full font-bold text-white text-sm" style="background: linear-gradient(90deg, #ff6b00, #ffb700);" data-product="6"> أضف للسلة + </button>
+     </div><!-- Product 7 -->
+     <div class="product-card p-4 rounded-3xl" data-product="7">
+      <div class="text-6xl text-center mb-3">
+       🧴
+      </div>
+      <h3 class="text-xl font-bold text-center mb-2" style="color: #ffb700;">منظفات</h3>
+      <p class="text-2xl font-black text-center mb-3" style="color: #ff6b00;">30 ريال</p><button class="add-to-cart w-full py-2 rounded-full font-bold text-white text-sm" style="background: linear-gradient(90deg, #ff6b00, #ffb700);" data-product="7"> أضف للسلة + </button>
+     </div><!-- Product 8 -->
+     <div class="product-card p-4 rounded-3xl" data-product="8">
+      <div class="text-6xl text-center mb-3">
+       🫗
+      </div>
+      <h3 class="text-xl font-bold text-center mb-2" style="color: #ffb700;">زيوت طبخ</h3>
+      <p class="text-2xl font-black text-center mb-3" style="color: #ff6b00;">45 ريال</p><button class="add-to-cart w-full py-2 rounded-full font-bold text-white text-sm" style="background: linear-gradient(90deg, #ff6b00, #ffb700);" data-product="8"> أضف للسلة + </button>
+     </div><!-- Product 9 -->
+     <div class="product-card p-4 rounded-3xl" data-product="9">
+      <div class="text-6xl text-center mb-3">
+       🧈
+      </div>
+      <h3 class="text-xl font-bold text-center mb-2" style="color: #ffb700;">سمنة</h3>
+      <p class="text-2xl font-black text-center mb-3" style="color: #ff6b00;">38 ريال</p><button class="add-to-cart w-full py-2 rounded-full font-bold text-white text-sm" style="background: linear-gradient(90deg, #ff6b00, #ffb700);" data-product="9"> أضف للسلة + </button>
+     </div><!-- Product 10 -->
+     <div class="product-card p-4 rounded-3xl" data-product="10">
+      <div class="text-6xl text-center mb-3">
+       🍚
+      </div>
+      <h3 class="text-xl font-bold text-center mb-2" style="color: #ffb700;">رز</h3>
+      <p class="text-2xl font-black text-center mb-3" style="color: #ff6b00;">50 ريال</p><button class="add-to-cart w-full py-2 rounded-full font-bold text-white text-sm" style="background: linear-gradient(90deg, #ff6b00, #ffb700);" data-product="10"> أضف للسلة + </button>
+     </div><!-- Product 11 -->
+     <div class="product-card p-4 rounded-3xl" data-product="11">
+      <div class="text-6xl text-center mb-3">
+       🍬
+      </div>
+      <h3 class="text-xl font-bold text-center mb-2" style="color: #ffb700;">سكر</h3>
+      <p class="text-2xl font-black text-center mb-3" style="color: #ff6b00;">20 ريال</p><button class="add-to-cart w-full py-2 rounded-full font-bold text-white text-sm" style="background: linear-gradient(90deg, #ff6b00, #ffb700);" data-product="11"> أضف للسلة + </button>
+     </div><!-- Product 12 -->
+     <div class="product-card p-4 rounded-3xl" data-product="12">
+      <div class="text-6xl text-center mb-3">
+       🍽️
+      </div>
+      <h3 class="text-xl font-bold text-center mb-2" style="color: #ffb700;">أواني منزلية</h3>
+      <p class="text-2xl font-black text-center mb-3" style="color: #ff6b00;">65 ريال</p><button class="add-to-cart w-full py-2 rounded-full font-bold text-white text-sm" style="background: linear-gradient(90deg, #ff6b00, #ffb700);" data-product="12"> أضف للسلة + </button>
+     </div><!-- Product 13 -->
+     <div class="product-card p-4 rounded-3xl" data-product="13">
+      <div class="text-6xl text-center mb-3">
+       🍴
+      </div>
+      <h3 class="text-xl font-bold text-center mb-2" style="color: #ffb700;">صواني ومعالق</h3>
+      <p class="text-2xl font-black text-center mb-3" style="color: #ff6b00;">40 ريال</p><button class="add-to-cart w-full py-2 rounded-full font-bold text-white text-sm" style="background: linear-gradient(90deg, #ff6b00, #ffb700);" data-product="13"> أضف للسلة + </button>
+     </div><!-- Product 14 -->
+     <div class="product-card p-4 rounded-3xl" data-product="14">
+      <div class="text-6xl text-center mb-3">
+       🧊
+      </div>
+      <h3 class="text-xl font-bold text-center mb-2" style="color: #ffb700;">خضار مجمد</h3>
+      <p class="text-2xl font-black text-center mb-3" style="color: #ff6b00;">24 ريال</p><button class="add-to-cart w-full py-2 rounded-full font-bold text-white text-sm" style="background: linear-gradient(90deg, #ff6b00, #ffb700);" data-product="14"> أضف للسلة + </button>
+     </div><!-- Product 15 -->
+     <div class="product-card p-4 rounded-3xl" data-product="15">
+      <div class="text-6xl text-center mb-3">
+       🦆
+      </div>
+      <h3 class="text-xl font-bold text-center mb-2" style="color: #ffb700;">بط مجمد</h3>
+      <p class="text-2xl font-black text-center mb-3" style="color: #ff6b00;">85 ريال</p><button class="add-to-cart w-full py-2 rounded-full font-bold text-white text-sm" style="background: linear-gradient(90deg, #ff6b00, #ffb700);" data-product="15"> أضف للسلة + </button>
+     </div><!-- Product 16 -->
+     <div class="product-card p-4 rounded-3xl" data-product="16">
+      <div class="text-6xl text-center mb-3">
+       🍗
+      </div>
+      <h3 class="text-xl font-bold text-center mb-2" style="color: #ffb700;">فراخ مجمدة</h3>
+      <p class="text-2xl font-black text-center mb-3" style="color: #ff6b00;">55 ريال</p><button class="add-to-cart w-full py-2 rounded-full font-bold text-white text-sm" style="background: linear-gradient(90deg, #ff6b00, #ffb700);" data-product="16"> أضف للسلة + </button>
+     </div><!-- Product 17 -->
+     <div class="product-card p-4 rounded-3xl" data-product="17">
+      <div class="text-6xl text-center mb-3">
+       🥩
+      </div>
+      <h3 class="text-xl font-bold text-center mb-2" style="color: #ffb700;">لحوم طازجة</h3>
+      <p class="text-2xl font-black text-center mb-3" style="color: #ff6b00;">95 ريال</p><button class="add-to-cart w-full py-2 rounded-full font-bold text-white text-sm" style="background: linear-gradient(90deg, #ff6b00, #ffb700);" data-product="17"> أضف للسلة + </button>
+     </div><!-- Product 18 -->
+     <div class="product-card p-4 rounded-3xl" data-product="18">
+      <div class="text-6xl text-center mb-3">
+       💪
+      </div>
+      <h3 class="text-xl font-bold text-center mb-2" style="color: #ffb700;">بروتين</h3>
+      <p class="text-2xl font-black text-center mb-3" style="color: #ff6b00;">120 ريال</p><button class="add-to-cart w-full py-2 rounded-full font-bold text-white text-sm" style="background: linear-gradient(90deg, #ff6b00, #ffb700);" data-product="18"> أضف للسلة + </button>
+     </div><!-- Product 19 -->
+     <div class="product-card p-4 rounded-3xl" data-product="19">
+      <div class="text-6xl text-center mb-3">
+       🍞
+      </div>
+      <h3 class="text-xl font-bold text-center mb-2" style="color: #ffb700;">توست</h3>
+      <p class="text-2xl font-black text-center mb-3" style="color: #ff6b00;">12 ريال</p><button class="add-to-cart w-full py-2 rounded-full font-bold text-white text-sm" style="background: linear-gradient(90deg, #ff6b00, #ffb700);" data-product="19"> أضف للسلة + </button>
+     </div><!-- Product 20 -->
+     <div class="product-card p-4 rounded-3xl" data-product="20">
+      <div class="text-6xl text-center mb-3">
+       🍦
+      </div>
+      <h3 class="text-xl font-bold text-center mb-2" style="color: #ffb700;">آيس كريم</h3>
+      <p class="text-2xl font-black text-center mb-3" style="color: #ff6b00;">32 ريال</p><button class="add-to-cart w-full py-2 rounded-full font-bold text-white text-sm" style="background: linear-gradient(90deg, #ff6b00, #ffb700);" data-product="20"> أضف للسلة + </button>
+     </div>
+    </div>
+   </section><!-- Contact Section -->
+   <section class="relative z-10 text-center py-16 px-6">
+    <div class="max-w-2xl mx-auto product-card p-10 rounded-3xl">
+     <h2 id="contactTitle" class="text-3xl font-bold mb-6 neon-glow" style="color: #ffb700;">📞 تواصل معنا</h2>
+     <p id="phoneNumber" class="text-4xl font-black mb-4" style="color: #ff6b00;">01117964294</p>
+     <p class="text-lg" style="color: #e0e0e0;">نحن في خدمتك على مدار الساعة</p>
+    </div>
+   </section><!-- Footer -->
+   <footer class="relative z-10 text-center pb-12 px-6 pt-8">
+    <p id="footerText" class="text-lg" style="color: #888888;">© 2025 - هايبر مارت. جميع الحقوق محفوظة</p>
+   </footer><!-- Toast Notification -->
+   <div id="toast" class="fixed top-24 left-1/2 transform -translate-x-1/2 px-8 py-4 rounded-full font-bold text-white text-lg shadow-2xl transition-all duration-300 opacity-0 pointer-events-none z-50" style="background: linear-gradient(90deg, #ff6b00, #ffb700);">
+    ✅ تمت الإضافة للسلة!
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      background_color: "#0f0c29",
+      primary_accent: "#ff6b00",
+      secondary_accent: "#ffb700",
+      text_color: "#ffffff",
+      secondary_text: "#e0e0e0",
+      store_name: "🛒 هايبر مارت",
+      store_tagline: "جودة عالية - أسعار منافسة",
+      hero_title: "أفضل المواد الغذائية",
+      hero_description: "منتجات طازجة وعالية الجودة من أفضل المصادر لعائلتك",
+      cta_button: "اطلب الآن 🚀",
+      section_title: "✨ منتجاتنا المميزة",
+      product_1_name: "فواكه طازجة",
+      product_1_price: "25 ريال",
+      product_2_name: "خبز يومي",
+      product_2_price: "10 ريال",
+      product_3_name: "منتجات ألبان",
+      product_3_price: "15 ريال",
+      product_4_name: "خضروات عضوية",
+      product_4_price: "20 ريال",
+      contact_title: "📞 تواصل معنا",
+      phone_number: "01117964294",
+      footer_text: "© 2025 - هايبر مارت. جميع الحقوق محفوظة",
+      font_family: "Cairo",
+      font_size: 16
+    };
+
+    let cartCount = 0;
+
+    async function onConfigChange(config) {
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const fontStack = `'${customFont}', 'Cairo', sans-serif`;
+
+      // Update text content
+      document.getElementById('storeName').textContent = config.store_name || defaultConfig.store_name;
+      document.getElementById('storeTagline').textContent = config.store_tagline || defaultConfig.store_tagline;
+      document.getElementById('heroTitle').textContent = config.hero_title || defaultConfig.hero_title;
+      document.getElementById('heroDescription').textContent = config.hero_description || defaultConfig.hero_description;
+      document.getElementById('ctaButton').textContent = config.cta_button || defaultConfig.cta_button;
+      document.getElementById('sectionTitle').textContent = config.section_title || defaultConfig.section_title;
+      document.getElementById('product1Name').textContent = config.product_1_name || defaultConfig.product_1_name;
+      document.getElementById('product1Price').textContent = config.product_1_price || defaultConfig.product_1_price;
+      document.getElementById('product2Name').textContent = config.product_2_name || defaultConfig.product_2_name;
+      document.getElementById('product2Price').textContent = config.product_2_price || defaultConfig.product_2_price;
+      document.getElementById('product3Name').textContent = config.product_3_name || defaultConfig.product_3_name;
+      document.getElementById('product3Price').textContent = config.product_3_price || defaultConfig.product_3_price;
+      document.getElementById('product4Name').textContent = config.product_4_name || defaultConfig.product_4_name;
+      document.getElementById('product4Price').textContent = config.product_4_price || defaultConfig.product_4_price;
+      document.getElementById('contactTitle').textContent = config.contact_title || defaultConfig.contact_title;
+      document.getElementById('phoneNumber').textContent = config.phone_number || defaultConfig.phone_number;
+      document.getElementById('footerText').textContent = config.footer_text || defaultConfig.footer_text;
+
+      // Apply colors
+      const bgColor = config.background_color || defaultConfig.background_color;
+      const primaryAccent = config.primary_accent || defaultConfig.primary_accent;
+      const secondaryAccent = config.secondary_accent || defaultConfig.secondary_accent;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const secondaryText = config.secondary_text || defaultConfig.secondary_text;
+
+      document.getElementById('storeName').style.color = primaryAccent;
+      document.getElementById('storeTagline').style.color = secondaryAccent;
+      document.getElementById('heroTitle').style.color = secondaryAccent;
+      document.getElementById('heroDescription').style.color = secondaryText;
+      document.getElementById('sectionTitle').style.color = primaryAccent;
+      document.getElementById('product1Name').style.color = secondaryAccent;
+      document.getElementById('product1Price').style.color = primaryAccent;
+      document.getElementById('product2Name').style.color = secondaryAccent;
+      document.getElementById('product2Price').style.color = primaryAccent;
+      document.getElementById('product3Name').style.color = secondaryAccent;
+      document.getElementById('product3Price').style.color = primaryAccent;
+      document.getElementById('product4Name').style.color = secondaryAccent;
+      document.getElementById('product4Price').style.color = primaryAccent;
+      document.getElementById('contactTitle').style.color = secondaryAccent;
+      document.getElementById('phoneNumber').style.color = primaryAccent;
+      document.getElementById('ctaButton').style.color = textColor;
+
+      // Apply font sizes
+      document.getElementById('storeName').style.fontSize = `${baseSize * 1.875}px`;
+      document.getElementById('storeTagline').style.fontSize = `${baseSize * 0.875}px`;
+      document.getElementById('heroTitle').style.fontSize = `${baseSize * 4.375}px`;
+      document.getElementById('heroDescription').style.fontSize = `${baseSize * 1.5}px`;
+      document.getElementById('ctaButton').style.fontSize = `${baseSize * 1.25}px`;
+      document.getElementById('sectionTitle').style.fontSize = `${baseSize * 2.5}px`;
+      document.getElementById('product1Name').style.fontSize = `${baseSize * 1.5}px`;
+      document.getElementById('product1Price').style.fontSize = `${baseSize * 1.875}px`;
+      document.getElementById('product2Name').style.fontSize = `${baseSize * 1.5}px`;
+      document.getElementById('product2Price').style.fontSize = `${baseSize * 1.875}px`;
+      document.getElementById('product3Name').style.fontSize = `${baseSize * 1.5}px`;
+      document.getElementById('product3Price').style.fontSize = `${baseSize * 1.875}px`;
+      document.getElementById('product4Name').style.fontSize = `${baseSize * 1.5}px`;
+      document.getElementById('product4Price').style.fontSize = `${baseSize * 1.875}px`;
+      document.getElementById('contactTitle').style.fontSize = `${baseSize * 1.875}px`;
+      document.getElementById('phoneNumber').style.fontSize = `${baseSize * 2.5}px`;
+      document.getElementById('footerText').style.fontSize = `${baseSize * 1.125}px`;
+
+      // Apply font family
+      const elements = [
+        'storeName', 'storeTagline', 'heroTitle', 'heroDescription', 'ctaButton',
+        'sectionTitle', 'product1Name', 'product1Price', 'product2Name', 'product2Price',
+        'product3Name', 'product3Price', 'product4Name', 'product4Price',
+        'contactTitle', 'phoneNumber', 'footerText'
+      ];
+      
+      elements.forEach(id => {
+        document.getElementById(id).style.fontFamily = fontStack;
+      });
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => {
+              config.background_color = value;
+              window.elementSdk.setConfig({ background_color: value });
+            }
+          },
+          {
+            get: () => config.primary_accent || defaultConfig.primary_accent,
+            set: (value) => {
+              config.primary_accent = value;
+              window.elementSdk.setConfig({ primary_accent: value });
+            }
+          },
+          {
+            get: () => config.secondary_accent || defaultConfig.secondary_accent,
+            set: (value) => {
+              config.secondary_accent = value;
+              window.elementSdk.setConfig({ secondary_accent: value });
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              config.text_color = value;
+              window.elementSdk.setConfig({ text_color: value });
+            }
+          },
+          {
+            get: () => config.secondary_text || defaultConfig.secondary_text,
+            set: (value) => {
+              config.secondary_text = value;
+              window.elementSdk.setConfig({ secondary_text: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || defaultConfig.font_family,
+          set: (value) => {
+            config.font_family = value;
+            window.elementSdk.setConfig({ font_family: value });
+          }
+        },
+        fontSizeable: {
+          get: () => config.font_size || defaultConfig.font_size,
+          set: (value) => {
+            config.font_size = value;
+            window.elementSdk.setConfig({ font_size: value });
+          }
+        }
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["store_name", config.store_name || defaultConfig.store_name],
+        ["store_tagline", config.store_tagline || defaultConfig.store_tagline],
+        ["hero_title", config.hero_title || defaultConfig.hero_title],
+        ["hero_description", config.hero_description || defaultConfig.hero_description],
+        ["cta_button", config.cta_button || defaultConfig.cta_button],
+        ["section_title", config.section_title || defaultConfig.section_title],
+        ["product_1_name", config.product_1_name || defaultConfig.product_1_name],
+        ["product_1_price", config.product_1_price || defaultConfig.product_1_price],
+        ["product_2_name", config.product_2_name || defaultConfig.product_2_name],
+        ["product_2_price", config.product_2_price || defaultConfig.product_2_price],
+        ["product_3_name", config.product_3_name || defaultConfig.product_3_name],
+        ["product_3_price", config.product_3_price || defaultConfig.product_3_price],
+        ["product_4_name", config.product_4_name || defaultConfig.product_4_name],
+        ["product_4_price", config.product_4_price || defaultConfig.product_4_price],
+        ["contact_title", config.contact_title || defaultConfig.contact_title],
+        ["phone_number", config.phone_number || defaultConfig.phone_number],
+        ["footer_text", config.footer_text || defaultConfig.footer_text]
+      ]);
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+
+    // Add to cart functionality
+    document.querySelectorAll('.add-to-cart').forEach(button => {
+      button.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cartCount++;
+        document.getElementById('cartCount').textContent = cartCount;
+        
+        // Show toast
+        const toast = document.getElementById('toast');
+        toast.style.opacity = '1';
+        toast.style.transform = 'translate(-50%, 0)';
+        
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translate(-50%, -20px)';
+        }, 2000);
+        
+        // Button animation
+        button.style.transform = 'scale(0.95)';
+        setTimeout(() => {
+          button.style.transform = 'scale(1)';
+        }, 200);
+      });
+    });
+
+    // CTA Button click
+    document.getElementById('ctaButton').addEventListener('click', () => {
+      window.scrollTo({ top: document.querySelector('section').offsetTop, behavior: 'smooth' });
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9bcf4fb572bf11a0',t:'MTc2ODI0ODc3NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
